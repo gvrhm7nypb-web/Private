@@ -1,6 +1,6 @@
 # original ambient bed: Bb minor, slow pads over a held F. usage: music.py out.wav
 import numpy as np,wave,sys
-sr=48000;D=22.5;N=int(sr*D);rng=np.random.default_rng(7);O=np.zeros((N+sr*6,2))
+sr=48000;D=23.7;N=int(sr*D);rng=np.random.default_rng(7);O=np.zeros((N+sr*6,2))
 f=lambda m:440*2**((m-69)/12)
 def add(x,t,p=0,g=1):
     i=int(t*sr);n=min(len(x),len(O)-i);O[i:i+n,0]+=x[:n]*g*np.cos((p+1)*np.pi/4);O[i:i+n,1]+=x[:n]*g*np.sin((p+1)*np.pi/4)
@@ -22,6 +22,9 @@ air=band(N,500,3000);O[:N]+=air[:,None]/air.std()*.0045
 for T in(1.9,4.85,6.62,8.3,10.62,14.02,16.1,17.68):
     n=int(.8*sr);x=band(n,300,2500);x/=x.std();t=np.arange(n)/sr;add(x*np.where(t<.45,(t/.45)**3,np.exp(-(t-.45)*11)),T-.45,0,.022)
     t=np.arange(int(1.4*sr))/sr;add(np.sin(2*np.pi*(42*t+2.2*(1-np.exp(-14*t))))*np.exp(-3.4*t),T,0,.20)
+# tap and chime on the follow button
+n=int(.03*sr);x=band(n,1200,5000);add(x/x.std()*np.exp(-np.arange(n)/sr*200),21.8,.2,.05)
+piano(82,21.86,.10,.2);piano(89,21.97,.09,.3)
 # reverb
 L=int(2.8*sr);e=np.exp(-np.arange(L)/sr*2.1);M=len(O)+L;wet=np.zeros((M,2))
 for ch in(0,1):

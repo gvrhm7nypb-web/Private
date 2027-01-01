@@ -64,7 +64,7 @@ const G=gc.getContext('webgl',{preserveDrawingBuffer:true}),$=i=>document.getEle
 function prog(f){const P=G.createProgram();for(const[a,b]of[[G.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[G.FRAGMENT_SHADER,f]]){const s=G.createShader(a);G.shaderSource(s,b);G.compileShader(s);if(!G.getShaderParameter(s,G.COMPILE_STATUS))throw Error(G.getShaderInfoLog(s));G.attachShader(P,s)}G.bindAttribLocation(P,0,'p');G.linkProgram(P);return P}
 const P1=prog($('sc')),P2=prog($('fx'));G.bindBuffer(G.ARRAY_BUFFER,G.createBuffer());G.bufferData(G.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),G.STATIC_DRAW);G.enableVertexAttribArray(0);G.vertexAttribPointer(0,2,G.FLOAT,false,0,0);
 const tx=G.createTexture(),fb=G.createFramebuffer();G.bindTexture(G.TEXTURE_2D,tx);G.texImage2D(G.TEXTURE_2D,0,G.RGBA,W,H,0,G.RGBA,G.UNSIGNED_BYTE,null);for(const k of[G.TEXTURE_WRAP_S,G.TEXTURE_WRAP_T])G.texParameteri(G.TEXTURE_2D,k,G.CLAMP_TO_EDGE);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR);G.bindFramebuffer(G.FRAMEBUFFER,fb);G.framebufferTexture2D(G.FRAMEBUFFER,G.COLOR_ATTACHMENT0,G.TEXTURE_2D,tx,0);
-const SC=[[0,-1],[1.9,0],[4.85,1],[6.62,2],[8.3,3],[10.62,4],[14.02,5],[16.1,6],[17.68,7],[23,0]];
+const SC=[[0,-1],[1.9,0],[4.85,1],[6.62,2],[8.3,3],[10.62,4],[14.02,5],[16.1,6],[17.68,7],[24,0]];
 // start, end, white line, yellow line, yellow start, x-offset, baseline y inside frame
 const CAP=[[-.2,1.9,'Ishon','Mutlaqo',1.02,0,785],[1.92,4.75,'Hammasi seni','Eng yaxshi natijaga',2.68,0,170],[4.98,6.55,'Yomon','Kunlar ham',5.5,-40,400],[6.72,8.22,'Singan','Yurak ham',7.22,0,430],[8.42,10.55,'Aynan sen','So‘ragan joyga',9.1,-60,240],[10.72,13.95,'Sen bo‘lishing','Kerak bo‘lgan joyga',11.6,0,130],[14.15,16.03,'Senga','Bitilgan narsani',14.6,0,250],[16.2,17.62,'Baribir','Olasan',17.08,0,590],[17.78,20.55,'Hatto undan','Qochsang ham',19.0,0,125]];
 const cl=x=>Math.max(0,Math.min(1,x)),ou=x=>1-Math.pow(1-cl(x),3);
@@ -74,10 +74,33 @@ const hk=document.createElement('canvas');let hookImg=null;
 window.setHook=async d=>{hookImg=new Image();hookImg.src=d;await hookImg.decode()};
 function draw(t){let i=0;while(SC[i+1][0]<=t)i++;const s0=SC[i][0],u=(t-s0)/(SC[i+1][0]-s0),un=(P,o)=>{G.useProgram(P);for(const k in o){const l=G.getUniformLocation(P,k);k=='R'?G.uniform2f(l,W,H):k=='n'?G.uniform1i(l,o[k]):G.uniform1f(l,o[k])}G.drawArrays(G.TRIANGLES,0,3)};
  G.viewport(0,0,W,H);G.bindFramebuffer(G.FRAMEBUFFER,fb);if(SC[i][1]<0){hk.width=W;hk.height=H;const q=hk.getContext('2d'),z=1.03+.07*u;q.translate(W*.5,H*.42);q.scale(z,z);q.drawImage(hookImg,-W*.5,-H*.42,W,H);q.setTransform(1,0,0,1,0,0);const v=q.createLinearGradient(0,H*.66,0,H);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');q.fillStyle=v;q.fillRect(0,0,W,H);G.pixelStorei(G.UNPACK_FLIP_Y_WEBGL,true);G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,hk)}else un(P1,{R:1,t:t-s0+1,u,n:SC[i][1]});G.bindFramebuffer(G.FRAMEBUFFER,null);un(P2,{R:1,t,a:i?Math.pow(1-cl((t-s0)/.3),2):0});
- g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,1080,1920);g.globalAlpha=1-cl((t-22)/.5);g.drawImage(gc,0,TOP);g.globalAlpha=1;
+ g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,1080,1920);g.globalAlpha=1-cl((t-23.25)/.4);g.drawImage(gc,0,TOP);g.globalAlpha=1;
  for(const[a,b,w,y,ys,x,Y]of CAP)if(t>=a&&t<b){const o=1-cl((t-b+.12)/.12);if(w)line(w,'I',92,-5.5,500+x,TOP+Y,'#fff',ou((t-a)/.38),o);line(y.toUpperCase(),'B',118,-1,w?560+x:540,TOP+Y+(w?104:0),'#F7B733',ou((t-ys)/.34),o)}
- // follow sticker
- const k=cl((t-20.3)/.45),b=k<=0?0:1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2),o=1-cl((t-22.1)/.35);if(b>0){const on=t>21.35;g.save();g.globalAlpha=o;g.translate(540,1560);g.scale(b,b);g.fillStyle='#fff';g.beginPath();g.roundRect(-270,-95,540,190,36);g.fill();g.textAlign='center';g.fillStyle='#111';g.font='600 32px Inter';g.fillText('@gulnoza__xotambekovna',0,-34);const pr=1-.05*Math.sin(Math.PI*cl((t-21.25)/.25));g.translate(0,35);g.scale(pr,pr);g.fillStyle=on?'#E6E8EC':'#1877F2';g.beginPath();g.roundRect(-235,-38,470,76,20);g.fill();g.fillStyle=on?'#111':'#fff';g.font='600 34px Inter';g.fillText(on?'Obuna bo‘ldingiz':'Obuna bo‘lish',0,12);g.restore()}
+ // follow card: avatar pops, glass pill unrolls from it, button is tapped and becomes a tick
+ if(t>20.2)follow(t);
 }
+const bk=x=>{x=cl(x);return x<=0?0:1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2)},io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};let av=null;
+window.setAvatar=async d=>{av=new Image();av.src=d;await av.decode()};
+function follow(t){const CW=856,CH=172,cx=540,cy=1532,o=1-cl((t-23.3)/.35),pop=bk((t-20.25)/.45),w=CH+(CW-CH)*io((t-20.5)/.5),tap=21.75,m=io((t-tap-.06)/.32),L=cx-w/2;
+ if(pop<=0||o<=0)return;g.save();g.globalAlpha=o;g.translate(cx,cy+14*(1-o));g.scale(pop,pop);g.translate(-cx,-cy);g.letterSpacing='0px';g.textBaseline='alphabetic';
+ // soft light behind, brighter after the tap
+ let q=g.createRadialGradient(cx,cy,0,cx,cy,w*.62);q.addColorStop(0,`rgba(247,183,51,${.16+.16*m*(1-cl((t-tap-.3)/1.1)*.6)})`);q.addColorStop(1,'rgba(247,183,51,0)');g.save();g.translate(0,cy);g.scale(1,.36);g.translate(0,-cy);g.fillStyle=q;g.fillRect(cx-w,cy-w,2*w,2*w);g.restore();
+ // glass body
+ g.beginPath();g.roundRect(L,cy-CH/2,w,CH,CH/2);q=g.createLinearGradient(0,cy-CH/2,0,cy+CH/2);q.addColorStop(0,'#2A2622');q.addColorStop(1,'#15130F');g.fillStyle=q;g.fill();
+ q=g.createLinearGradient(L,cy-CH/2,L+w,cy+CH/2);q.addColorStop(0,'rgba(255,226,160,.75)');q.addColorStop(.35,'rgba(255,255,255,.12)');q.addColorStop(.7,'rgba(255,255,255,.07)');q.addColorStop(1,'rgba(247,183,51,.6)');g.strokeStyle=q;g.lineWidth=2.5;g.stroke();
+ g.save();g.clip();const sw=L-200+(w+560)*io((t-20.9)/.8);q=g.createLinearGradient(sw-90,cy-25,sw+90,cy+25);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,240,205,.16)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(L,cy-CH/2,w,CH);
+ // name
+ const tx=io((t-20.78)/.4),X=L+CH+6;g.globalAlpha=o*tx;g.textAlign='left';g.fillStyle='#fff';g.font='600 36px Inter';g.letterSpacing='-.8px';g.fillText('Gulnoza',X-24*(1-tx),cy-21);g.fillText('Xotambekovna',X-24*(1-tx),cy+19);g.fillStyle='#B9AE9C';g.font='500 24px Inter';g.letterSpacing='-.2px';g.fillText('@gulnoza__xotambekovna',X-24*(1-tx),cy+56);g.restore();
+ // avatar with turning ring
+ const ax=L+CH/2,r=66;g.save();g.translate(ax,cy);g.save();g.rotate(t*1.5);q=g.createConicGradient(0,0,0);for(const[k,c]of[[0,'#F7B733'],[.3,'#FF7A3D'],[.55,'#FFE3A3'],[.8,'#F7B733'],[1,'#F7B733']])q.addColorStop(k,c);g.strokeStyle=q;g.lineWidth=5;g.beginPath();g.arc(0,0,r+6,0,7);g.stroke();g.restore();g.beginPath();g.arc(0,0,r,0,7);g.clip();if(av){g.drawImage(av,-r,-r,2*r,2*r)}g.restore();
+ // button
+ const bp=bk((t-20.95)/.4);if(bp>0){const bw=250+10*m,bh=92,bx=L+w-44-125,press=1-.09*Math.sin(Math.PI*cl((t-tap)/.26));
+  for(let i=0;i<2;i++){const z=cl((t-tap-.08-i*.13)/.7);if(z>0&&z<1){g.strokeStyle=`rgba(247,183,51,${.6*(1-z)})`;g.lineWidth=4*(1-z)+.5;g.beginPath();const e=46*ou(z);g.roundRect(bx-bw/2-e,cy-bh/2-e,bw+2*e,bh+2*e,bh/2+e);g.stroke()}}
+  g.save();g.translate(bx,cy);g.scale(bp*press,bp*press);g.beginPath();g.roundRect(-bw/2,-bh/2,bw,bh,bh/2);q=g.createLinearGradient(0,-bh/2,0,bh/2);q.addColorStop(0,'#FFD36B');q.addColorStop(1,'#F2A51E');g.fillStyle=q;g.globalAlpha=o*(1-m);g.fill();g.globalAlpha=o;g.fillStyle=`rgba(247,183,51,${.13*m})`;g.fill();g.strokeStyle=`rgba(247,183,51,${m})`;g.lineWidth=3;g.stroke();
+  g.textAlign='center';g.font='600 34px Inter';g.letterSpacing='-.5px';g.save();g.beginPath();g.roundRect(-bw/2,-bh/2,bw,bh,bh/2);g.clip();g.globalAlpha=o*(1-m);g.fillStyle='#1B1408';g.fillText('Obuna bo‘l',0,12-46*m);
+  g.globalAlpha=o*m;g.fillStyle='#FFD36B';g.fillText('Obunasiz',22,12+46*(1-m));const ck=cl((t-tap-.25)/.3);if(ck>0){g.strokeStyle='#FFD36B';g.lineWidth=6;g.lineCap=g.lineJoin='round';g.setLineDash([60]);g.lineDashOffset=60*(1-io(ck));g.beginPath();g.moveTo(-99,1);g.lineTo(-88,12);g.lineTo(-68,-12);g.stroke();g.setLineDash([])}g.restore();g.restore();
+  // finger
+  const fi=cl((t-21.4)/.3)*(1-cl((t-tap-.18)/.2));if(fi>0){const mv=io((t-21.4)/.32);g.fillStyle=`rgba(255,255,255,${.42*fi})`;g.strokeStyle=`rgba(255,255,255,${.85*fi})`;g.lineWidth=3;g.beginPath();g.arc(bx+52+80*(1-mv),cy+18+90*(1-mv),25-6*Math.sin(Math.PI*cl((t-tap)/.26)),0,7);g.fill();g.stroke()}}
+ g.restore()}
 window.ready=Promise.all(['92px I','118px B','600 32px Inter'].map(f=>document.fonts.load(f)));
 </script>
