@@ -6,7 +6,7 @@ OS=[(0.04,6.08),(6.34,17.26)]+SEG[3:];SP=1.08
 def S(s):
     o=0
     for a,b in OS:
-        if s<=b:return o+max(0,s-a)/SP-(41/30 if s>=12.5 else 0)
+        if s<=b:return o+max(0,s-a)/SP
         o+=(b-a)/SP
 filt=lambda x,f,k,o=2:sosfilt(butter(o,np.array(f)/(R/2),k,output='sos'),x,axis=0)
 # voice
@@ -15,7 +15,7 @@ for i,(a,b) in enumerate(SEG):
     sp.run(['ffmpeg','-v','error','-y','-ss',str(max(0,a-.03)),'-t',str(b-a+.08),'-i','voc.wav','-af',f'atempo={SP}','-ar',str(R),'-ac','2','vp.wav'],check=True);x,_=sf.read('vp.wav');m=int(.012*R);x[:m]*=np.linspace(0,1,m)[:,None];x[-m*2:]*=np.linspace(1,0,m*2)[:,None];p=max(0,int((S(a)-.03/SP)*R));V[p:p+len(x)]+=x[:len(V)-p]
 V=V[:n];sf.write('voice_cut.wav',V,R)
 # music: original, 21 bars between the montage and the logo
-M1=245/30;BAR=(LG-M1)/21;B=BAR/4;M=np.zeros((n+4*R,2));D=np.zeros_like(M)
+M1=S(9.12);BAR=(LG-M1)/21;B=BAR/4;M=np.zeros((n+4*R,2));D=np.zeros_like(M)
 def put(T,x,t,g=1,pan=0):
     p=int(t*R)
     if p<0:x=x[-p:];p=0
@@ -55,31 +55,24 @@ for i,m in enumerate([69,72,76,81,84,88]):put(D,pluck(m,1.4),LG+.3+i*.09,.06,(-1
 ir=np.stack([filt(rng.standard_normal(int(1.8*R)),[300,7000],'band')*np.exp(-tt(1.8)*3.6) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0));wet=np.stack([fftconvolve(D[:,c]+.15*M[:,c],ir[:,c])[:len(M)] for c in(0,1)],1);M=(M+D+.38*wet)[:n]
 # effects follow the picture
 F=np.zeros((n+3*R,2))
-def whoosh(d,f0,f1,pk=.55):
-    t=np.linspace(0,1,int(d*R));x=rng.standard_normal(len(t));X=np.zeros(len(t));K=10
-    for k in range(K):f=f0*(f1/f0)**(k/(K-1));X+=filt(x,[f*.75,f*1.33],'band',1)*np.exp(-((t-(k+.5)/K)*K/1.5)**2)
-    e=np.where(t<pk,(t/pk)**2.2,np.exp(-(t-pk)*9));X*=e;return X/np.abs(X).max()
-def tick(f=2400,d=.05):t=tt(d);return np.sin(2*np.pi*f*t)*np.exp(-t*110)+.25*filt(rng.standard_normal(len(t)),3000,'high')*np.exp(-t*300)
-def pop(f=480):t=tt(.14);return np.sin(2*np.pi*(f*t+f*.9*(t-(1-np.exp(-t*40))/40)))*np.exp(-t*32)
-def sub(d=.5):t=tt(d);return np.sin(2*np.pi*(44*t+3.2*(1-np.exp(-t*18))))*np.exp(-t*7.5)*np.minimum(1,t*300)
+def air(d,top):
+    # soft breath of air: dark, slow in and out, no hiss
+    x=filt(filt(rng.standard_normal(int(d*R)),[140,top],'band',1),top*1.2,'low',2);e=np.sin(np.pi*np.linspace(0,1,len(x)))**2;x*=e;return x/np.abs(x).max()
+def soft(f,d=.35):t=tt(d);return np.sin(2*np.pi*f*t)*np.exp(-t*16)*np.minimum(1,t*120)+.3*np.sin(4*np.pi*f*t)*np.exp(-t*26)*np.minimum(1,t*120)
+def sub(d=.5):t=tt(d);return np.sin(2*np.pi*(46*t+1.6*(1-np.exp(-t*14))))*np.exp(-t*7)*np.minimum(1,t*60)
 j=0
 for t,k,v in EV:
-    t=max(t,0);j+=1;pn=.35*(-1)**j
-    if k=='trans':w=whoosh(.62,500,5200);put(F,w,t-.30,.20,0);w2=whoosh(.5,2600,500,.3);put(F,w2,t-.02,.09,pn)
-    elif k=='big':put(F,whoosh(.32,1200,4200,.6),t-.12,.085,pn);put(F,sub(),t+.05,.24);put(F,tick(1500),t+.07,.09)
+    t=max(t,0);j+=1;pn=.3*(-1)**j
+    if k=='trans':put(F,air(1.1,750),t-.5,.045,0)
+    elif k=='big':put(F,soft(330),t+.06,.045,pn);put(F,sub(),t+.06,.06)
     elif k=='count':
-        for i in range(13):put(F,tick(1700+70*i),t+.62*(i/13)**1.7,.07)
-        put(F,sub(),t+.68,.26);put(F,pop(700),t+.68,.11)
-    elif k=='tick':
-        for i in range(v):put(F,tick(2600+180*i),t+.03+i*.09,.055,-.3+.3*i)
-    elif k=='pill':put(F,whoosh(.26,900,3200,.6),t-.05,.07,pn);put(F,pop(560),t+.14,.14)
-    elif k=='px':
-        for i in range(5):put(F,tick(3200+500*((i*7)%5),.03),t+.04+i*.055,.03,pn*2*rng.random())
-    elif k=='card':put(F,whoosh(.25,1500,4000),t-.06,.08,pn);put(F,pop(420),t+.08,.12)
+        for i in range(9):put(F,soft(520+25*i,.1),t+.85*(i/9)**1.6,.022)
+        put(F,soft(660),t+.9,.05)
+    elif k=='pill':put(F,soft(495),t+.16,.045,pn)
+    elif k=='card':put(F,soft(392),t+.1,.04,pn)
     elif k=='logo':
-        for i in range(10):put(F,tick(1800*2**([0,3,7,10,12][i%5]/12),.07),LG+.42+i*.055,.10,.6*(-1)**i)
-        put(F,sub(1.1),LG+.02,.42);put(F,whoosh(.55,700,6000),LG+.55,.08)
-r=whoosh(1.3,300,7000,.97);put(F,r,M1-1.27,.10);put(F,whoosh(1.5,250,7500,.97),LG-1.46,.14)
+        for i in range(10):put(F,soft(440*2**([0,3,7,10,12][i%5]/12),.4),LG+.42+i*.055,.035,.5*(-1)**i)
+        put(F,sub(1.1),LG+.05,.14)
 F=F[:n]
 for a in(M,F):
     m=int(.45*R);a[-m:]*=np.linspace(1,0,m)[:,None]
