@@ -1,0 +1,2 @@
+mkdir -p out2; node comp.js out2 "" 0 1599 > r2.log 2>&1; cat r2.log; ls out2 | wc -l
+ffmpeg -v error -y -framerate 30 -i out2/%04d.jpg -i mix.m4a -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 17 -maxrate 7.2M -bufsize 14M -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a copy -movflags +faststart -shortest reel2.mp4; ls -la reel2.mp4; echo DONE
