@@ -19,7 +19,7 @@ for t,m in((.1,77),(1.3,73),(2.7,72),(4.85,70),(6.1,73),(7.3,77),(8.3,80),(9.2,7
 def band(n,a,b):
     X=np.fft.rfft(rng.normal(size=n));q=np.fft.rfftfreq(n,1/sr);return np.fft.irfft(X*np.exp(-(np.log((q+1)/np.sqrt(a*b))/np.log(b/a)*1.6)**2),n)
 air=band(N,500,3000);O[:N]+=air[:,None]/air.std()*.0045
-for T in(4.85,6.62,8.3,10.62,14.02,16.1,17.68):
+for T in(1.9,4.85,6.62,8.3,10.62,14.02,16.1,17.68):
     n=int(.8*sr);x=band(n,300,2500);x/=x.std();t=np.arange(n)/sr;add(x*np.where(t<.45,(t/.45)**3,np.exp(-(t-.45)*11)),T-.45,0,.022)
     t=np.arange(int(1.4*sr))/sr;add(np.sin(2*np.pi*(42*t+2.2*(1-np.exp(-14*t))))*np.exp(-3.4*t),T,0,.20)
 # reverb
